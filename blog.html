@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fot.drew - Blog</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet" />
+  <style>
+
+    @keyframes fadeOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(20px); }
+    }
+    .background {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      background-color: #121212;
+    }
+
+    .background img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.4;
+    }
+
+    footer {
+      background: rgba(0, 0, 0, 0.8);
+      color: #aaa;
+      padding: 20px;
+      text-align: center;
+      margin-top: auto; 
+    }
+
+    
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #121212;
+      color: #f0f0f0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* HEADER TRANSPARENTE */
+    header {
+      background: transparent; /* Quitamos el sólido */
+      padding: 30px 0;
+      text-align: center;
+      position: relative;
+      z-index: 1000;
+    }
+
+    header h1 {
+      font-family: 'Times New Roman', Times, serif; /* Estilo elegante como contacto */
+      font-size: 3rem;
+      font-weight: 700;
+      margin: 0;
+      background: linear-gradient(90deg, #f8fff1, #9ba59f);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      padding: 0;
+      margin-top: 20px;
+    }
+
+    nav a {
+      color: #f0f0f0;
+      text-decoration: none;
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+      transition: color 0.3s;
+    }
+
+    nav a:hover, .activo {
+      color: #ff7f50;
+    }
+
+    section {
+      flex: 1;
+      padding: 60px 20px;
+      text-align: center;
+    }
+
+    section h2 {
+      font-size: 2.5rem;
+      margin-bottom: 30px;
+      font-weight: 300;
+      letter-spacing: 2px;
+    }
+
+    /* TARJETA BLOG TRANSPARENTE (GLASSMORPHISM) */
+    .blog-post {
+      background: rgba(255, 255, 255, 0.05); /* Transparencia blanca mínima */
+      backdrop-filter: blur(10px); /* Desenfoque del fondo */
+      -webkit-backdrop-filter: blur(10px);
+      margin: 20px auto;
+      max-width: 700px;
+      padding: 40px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.1); /* Borde sutil */
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      text-align: left;
+    }
+
+    .blog-post h3 {
+      color: #ff7f50;
+      font-size: 1.5rem;
+      margin-top: 0;
+    }
+
+    /* FOOTER TRANSPARENTE */
+    footer {
+      background-color: rgba(0, 0, 0, 0.6); /* Negro suave transparente */
+      color: #aaa;
+      padding: 20px;
+      text-align: center;
+      margin-top: auto; /* Empuja el footer al final */
+    }
+  </style>
+</head>
+
+<body>
+  <div class="background">
+    <img src="fondo5.png" alt="Fondo">
+  </div>
+  <header>
+    <h1>Fot.drew</h1>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="Pagina web Andres.html">Inicio</a></li>
+        <li><a href="galeria.html">Galería</a></li>
+        <li><a href="blog.html" class="activo">Blog</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+        <li><a href="precios.html">Precios</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section>
+    <h2>Blog de Fotografía</h2>
+    <div class="blog-post">
+      <h3>Proximamente.</h3>
+      <p style="color: #ccc;">Estamos preparando las mejores historias detrás de cada captura.</p>
+    </div>
+  </section>
+
+  <footer>
+    © 2025 Fot.drew - Todos los derechos reservados | <a href="https://instagram.com/fot.drews" style="color:#ccc; text-decoration: none;">Instagram</a>
+  </footer>
+
+  <script>
+    document.querySelectorAll('nav a').forEach(enlace => {
+      enlace.addEventListener('click', function (e) {
+        if(this.hostname === window.location.hostname) {
+          e.preventDefault();
+          const destino = this.href;
+          document.body.style.animation = 'fadeOut 0.5s ease-in-out';
+          setTimeout(() => {
+            window.location.href = destino;
+          }, 500);
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

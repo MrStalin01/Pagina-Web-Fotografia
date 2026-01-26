@@ -33,7 +33,7 @@
       text-align: center;
       margin-top: auto; 
     }
-    /* ... (Tus estilos de header y navbar se mantienen igual) ... */
+    
     header { background: transparent; padding: 30px 0; text-align: center; position: relative; z-index: 1000; }
     .navbar { display: flex; align-items: center; justify-content: center; max-width: 1200px; margin: 0 auto; gap: 40px; }
     .nav-links { list-style: none; display: flex; align-items: center; gap: 25px; margin: 0; padding: 0; flex: 1; }
@@ -43,7 +43,6 @@
     .nav-links a:hover, .nav-links .activo { color: #ff7f50; }
     .logo-container h1 { font-family: 'Times New Roman', Times, serif; font-size: 2.5rem; font-weight: 700; margin: 0; background: linear-gradient(90deg, #f8fff1, #9ba59f); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; line-height: 1; }
 
-    /* Estilos de los álbumes principales */
     .album-container { position: relative; width: 100%; max-width: 320px; cursor: pointer; overflow: hidden; border-radius: 12px; transition: transform 0.3s ease; }
     .album-container:hover { transform: scale(1.05); }
     .album-container img { width: 100%; display: block; border-radius: 12px; }
@@ -52,7 +51,6 @@
     .album-info p { margin: 5px 0 0; font-size: 0.8rem; color: #ccc; }
     .galeria { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; padding: 20px; }
 
-    /* Modal del Álbum (la cuadrícula) */
     .modal-album {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(18, 18, 18, 0.98); z-index: 2000; flex-direction: column;
@@ -61,56 +59,48 @@
     .modal-album h2 { color: #ff7f50; margin-bottom: 30px; text-align: center; }
     .close-album { position: fixed; top: 20px; right: 30px; font-size: 40px; color: white; cursor: pointer; z-index: 2100; }
 
-    /* Grid mejorado con las recomendaciones de rendimiento */
     .grid-album {
       display: grid;
-      /* Hacemos las columnas un poco más anchas para que se vean mejor */
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
       gap: 20px;
       max-width: 1200px;
       margin: 0 auto;
-      padding-bottom: 60px; /* Espacio al final para que no se corte */
+      padding-bottom: 60px;
     }
     .album-container, .grid-album img {
       content-visibility: auto;
-      contain-intrinsic-size: 300px; /* Una estimación de la altura para que el scroll no salte */
+      contain-intrinsic-size: 300px;
     }
     
     .grid-album img {
       width: 100%;
-      height: 300px; /* Altura fija uniforme */
-      object-fit: cover; /* Recorta la imagen para llenar el cuadro sin deformar */
+      height: 300px;
+      object-fit: cover;
       border-radius: 8px;
       cursor: zoom-in;
       transition: transform 0.3s, opacity 0.3s;
-      background-color: #222; /* Color de fondo mientras carga (lazy loading) */
+      background-color: #222;
       filter: brightness(0.9) contrast(1.1);
-    transition: 0.3s;
+      transition: 0.3s;
     }
     .grid-album img:hover { opacity: 0.9; transform: scale(1.02); filter: brightness(1);}
 
-    footer { background-color: rgba(0, 0, 0, 0.8); color: #aaa; padding: 20px; text-align: center; margin-top: auto; }
-
-    /* =========================================
-       NUEVO: ESTILOS PARA EL LIGHTBOX (Visualizador Grande)
-    ========================================= */
     .lightbox-modal {
       display: none;
       position: fixed;
-      z-index: 3000; /* Debe estar por encima del modal del álbum (2000) */
+      z-index: 3000;
       top: 0; left: 0;
       width: 100%; height: 100%;
-      background-color: rgba(0, 0, 0, 0.95); /* Fondo casi negro total */
+      background-color: rgba(0, 0, 0, 0.95);
       justify-content: center;
       align-items: center;
       flex-direction: column;
     }
 
-    /* La imagen grande */
     .lightbox-image {
-      max-width: 90vw;  /* Máximo 90% del ancho de la pantalla */
-      max-height: 85vh; /* Máximo 85% de la altura de la pantalla */
-      object-fit: contain; /* Asegura que se vea la foto entera sin cortes */
+      max-width: 90vw;
+      max-height: 85vh;
+      object-fit: contain;
       border-radius: 4px;
       box-shadow: 0 0 20px rgba(0,0,0,0.5);
       animation: zoomIn 0.3s ease;
@@ -118,7 +108,6 @@
 
     @keyframes zoomIn { from {transform: scale(0.9); opacity: 0;} to {transform: scale(1); opacity: 1;} }
 
-    /* Botón cerrar lightbox */
     .close-lightbox {
       position: absolute;
       top: 20px;
@@ -131,7 +120,6 @@
     }
     .close-lightbox:hover { color: #ff7f50; }
 
-    /* Flechas de navegación */
     .lightbox-nav {
       position: absolute;
       top: 50%;
@@ -148,8 +136,43 @@
     .nav-prev { left: 10px; }
     .nav-next { right: 10px; }
 
-    
+    @media (max-width: 768px) {
+      .navbar {
+        flex-direction: column;
+        gap: 15px;
+      }
+      .nav-links {
+        justify-content: center;
+        gap: 15px;
+        width: 100%;
+      }
+      .logo-container h1 {
+        font-size: 1.8rem; 
+      }
 
+      .galeria {
+        gap: 20px;
+        padding: 10px;
+      }
+
+      .grid-album {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); 
+        gap: 10px;
+      }
+      .grid-album img {
+        height: 180px; 
+      }
+
+      .close-lightbox, .close-album {
+        font-size: 35px;
+        top: 10px;
+        right: 15px;
+      }
+      .lightbox-nav {
+        font-size: 35px;
+        padding: 10px;
+      }
+    }
   </style>
 </head>
 
@@ -174,20 +197,15 @@
 
   <section>
     <div class="galeria">
-
-      <div class="album-container" onclick="abrirAlbum('Estudio', ['imagenes/estudio/foto1.jpg','imagenes/estudio/foto2.jpg','imagenes/estudio/foto3.jpg',
-        'imagenes/estudio/foto4.jpg','imagenes/estudio/foto5.jpg','imagenes/estudio/foto6.jpg','imagenes/estudio/foto7.jpg','imagenes/estudio/foto8.jpg',
-        'imagenes/estudio/foto9.jpg','imagenes/estudio/foto10.jpg','imagenes/estudio/foto11.jpg','imagenes/estudio/foto12.jpg', 'imagenes/estudio/foto13.jpg',
-        'imagenes/estudio/foto14.jpg', 'imagenes/estudio/foto15.jpg'])">
+      <div class="album-container" onclick="abrirAlbum('Estudio', ['imagenes/estudio/foto1.jpg','imagenes/estudio/foto2.jpg','imagenes/estudio/foto3.jpg','imagenes/estudio/foto4.jpg','imagenes/estudio/foto5.jpg','imagenes/estudio/foto6.jpg','imagenes/estudio/foto7.jpg','imagenes/estudio/foto8.jpg','imagenes/estudio/foto9.jpg','imagenes/estudio/foto10.jpg','imagenes/estudio/foto11.jpg','imagenes/estudio/foto12.jpg', 'imagenes/estudio/foto13.jpg','imagenes/estudio/foto14.jpg', 'imagenes/estudio/foto15.jpg'])">
         <img src="imagenes/estudio/foto14.jpg" alt="Estudio">
         <div class="album-info">
           <h3>Estudio</h3>
-          <p>La belleza de lo auténtico. </p>
+          <p>La belleza de lo auténtico.</p>
         </div>
       </div>
       
-      <div class="album-container" onclick="abrirAlbum('Paisajes', ['imagenes/paisajes/foto1.jpg','imagenes/paisajes/foto2.jpg','imagenes/paisajes/foto3.jpg',
-        'imagenes/paisajes/foto4.jpg','imagenes/paisajes/foto5.jpg','imagenes/paisajes/foto6.jpg','imagenes/paisajes/foto7.jpg'])">
+      <div class="album-container" onclick="abrirAlbum('Paisajes', ['imagenes/paisajes/foto1.jpg','imagenes/paisajes/foto2.jpg','imagenes/paisajes/foto3.jpg','imagenes/paisajes/foto4.jpg','imagenes/paisajes/foto5.jpg','imagenes/paisajes/foto6.jpg','imagenes/paisajes/foto7.jpg'])">
         <img src="imagenes/foto4.png" alt="Paisajes">
         <div class="album-info">
           <h3>Paisajes</h3>
@@ -195,16 +213,7 @@
         </div>
       </div>
 
-      <div class="album-container" onclick="abrirAlbum('Retratos', ['imagenes/retrato/foto1.jpg','imagenes/retrato/foto2.jpg','imagenes/retrato/foto3.jpg',
-        'imagenes/retrato/foto4.jpg','imagenes/retrato/foto5.jpg','imagenes/retrato/foto6.jpg','imagenes/retrato/foto7.jpg','imagenes/retrato/foto8.jpg',
-        'imagenes/retrato/foto9.jpg','imagenes/retrato/foto10.jpg','imagenes/retrato/foto11.jpg','imagenes/retrato/foto12.jpg','imagenes/retrato/foto13.jpg',
-        'imagenes/retrato/foto14.jpg','imagenes/retrato/foto15.jpg','imagenes/retrato/foto16.jpg','imagenes/retrato/foto17.jpg','imagenes/retrato/foto18.jpg',
-        'imagenes/retrato/foto19.jpg','imagenes/retrato/foto20.jpg','imagenes/retrato/foto21.jpg','imagenes/retrato/foto22.jpg','imagenes/retrato/foto23.jpg',
-        'imagenes/retrato/foto24.jpg','imagenes/retrato/foto25.jpg','imagenes/retrato/foto26.jpg','imagenes/retrato/foto27.jpg','imagenes/retrato/foto28.jpg',
-        'imagenes/retrato/foto29.jpg','imagenes/retrato/foto30.jpg','imagenes/retrato/foto31.jpg','imagenes/retrato/foto32.jpg','imagenes/retrato/foto33.jpg',
-        'imagenes/retrato/foto34.jpg','imagenes/retrato/foto35.jpg','imagenes/retrato/foto36.jpg','imagenes/retrato/foto37.jpg','imagenes/retrato/foto38.jpg',
-        'imagenes/retrato/foto39.jpg',
-      ])">
+      <div class="album-container" onclick="abrirAlbum('Retratos', ['imagenes/retrato/foto1.jpg','imagenes/retrato/foto2.jpg','imagenes/retrato/foto3.jpg','imagenes/retrato/foto4.jpg','imagenes/retrato/foto5.jpg','imagenes/retrato/foto6.jpg','imagenes/retrato/foto7.jpg','imagenes/retrato/foto8.jpg','imagenes/retrato/foto9.jpg','imagenes/retrato/foto10.jpg','imagenes/retrato/foto11.jpg','imagenes/retrato/foto12.jpg','imagenes/retrato/foto13.jpg','imagenes/retrato/foto14.jpg','imagenes/retrato/foto15.jpg','imagenes/retrato/foto16.jpg','imagenes/retrato/foto17.jpg','imagenes/retrato/foto18.jpg','imagenes/retrato/foto19.jpg','imagenes/retrato/foto20.jpg','imagenes/retrato/foto21.jpg','imagenes/retrato/foto22.jpg','imagenes/retrato/foto23.jpg','imagenes/retrato/foto24.jpg','imagenes/retrato/foto25.jpg','imagenes/retrato/foto26.jpg','imagenes/retrato/foto27.jpg','imagenes/retrato/foto28.jpg','imagenes/retrato/foto29.jpg','imagenes/retrato/foto30.jpg','imagenes/retrato/foto31.jpg','imagenes/retrato/foto32.jpg','imagenes/retrato/foto33.jpg','imagenes/retrato/foto34.jpg','imagenes/retrato/foto35.jpg','imagenes/retrato/foto36.jpg','imagenes/retrato/foto37.jpg','imagenes/retrato/foto38.jpg','imagenes/retrato/foto39.jpg'])">
         <img src="imagenes/retrato/foto23.jpg" alt="Retratos">
         <div class="album-info">
           <h3>Retratos</h3>
@@ -212,140 +221,85 @@
         </div>
       </div>
 
-      <div class="album-container" onclick="abrirAlbum('Productos', ['imagenes/productos/foto1.jpg','imagenes/productos/foto2.jpg','imagenes/productos/foto3.jpg',
-        'imagenes/productos/foto4.jpg','imagenes/productos/foto5.jpg','imagenes/productos/foto6.jpg','imagenes/productos/foto7.jpg','imagenes/productos/foto8.jpg',
-        'imagenes/productos/foto9.jpg','imagenes/productos/foto10.jpg'])">
+      <div class="album-container" onclick="abrirAlbum('Productos', ['imagenes/productos/foto1.jpg','imagenes/productos/foto2.jpg','imagenes/productos/foto3.jpg','imagenes/productos/foto4.jpg','imagenes/productos/foto5.jpg','imagenes/productos/foto6.jpg','imagenes/productos/foto7.jpg','imagenes/productos/foto8.jpg','imagenes/productos/foto9.jpg','imagenes/productos/foto10.jpg'])">
         <img src="imagenes/productos/foto9.jpg" alt="Productos">
         <div class="album-info">
           <h3>Productos</h3>
-          <p>Elegancia en cada angulo. </p>
+          <p>Elegancia en cada angulo.</p>
         </div>
       </div>
-
     </div>
   </section>
 
   <div id="modalAlbum" class="modal-album">
     <span class="close-album" onclick="cerrarAlbum()">&times;</span>
     <h2 id="tituloAlbum">Nombre del Álbum</h2>
-    <div class="grid-album" id="contenedorFotosAlbum">
-      </div>
+    <div class="grid-album" id="contenedorFotosAlbum"></div>
   </div>
 
   <div id="lightboxModal" class="lightbox-modal">
     <span class="close-lightbox" onclick="cerrarLightbox()">&times;</span>
     <span class="lightbox-nav nav-prev" onclick="navegarLightbox(-1)">&#10094;</span>
     <span class="lightbox-nav nav-next" onclick="navegarLightbox(1)">&#10095;</span>
-    
     <img id="lightboxImage" class="lightbox-image" src="" alt="Vista grande">
   </div>
-
 
   <footer>
     © 2025 Fot.drew - Todos los derechos reservados | <a href="https://instagram.com/fot.drews" style="color:#ccc; text-decoration: none;">Instagram</a>
   </footer>
 
   <script>
-    // VARIABLES GLOBALES PARA EL LIGHTBOX
-    let fotosActuales = []; // Guardará la lista de fotos del álbum abierto
-    let indiceActual = 0;   // Guardará qué número de foto estamos viendo
+    let fotosActuales = [];
+    let indiceActual = 0;
 
-    // =========================================
-    // FUNCIONES DEL ÁLBUM (Cuadrícula)
-    // =========================================
     function abrirAlbum(titulo, fotos) {
       const modal = document.getElementById('modalAlbum');
       const contenedor = document.getElementById('contenedorFotosAlbum');
       const txtTitulo = document.getElementById('tituloAlbum');
-
-      // Guardamos las fotos en la variable global para que el lightbox las use
       fotosActuales = fotos;
-
       txtTitulo.innerText = titulo;
-      contenedor.innerHTML = ''; // Limpiar fotos anteriores
-
-      // Generamos la cuadrícula con MEJORAS DE RENDIMIENTO
+      contenedor.innerHTML = '';
       fotos.forEach((src, index) => {
         const img = document.createElement('img');
         img.src = src;
         img.alt = titulo + ' foto ' + (index + 1);
-        
-        // --- OPTIMIZACIÓN CLAVE ---
-        // "lazy" hace que no se carguen hasta que haces scroll hacia ellas.
         img.loading = "lazy"; 
         img.decoding = "async"; 
-        
-        // --- NUEVO: AL HACER CLIC, ABRIR LIGHTBOX ---
-        // Pasamos el índice (index) para saber qué foto abrir y poder navegar
-        img.onclick = function() {
-            abrirLightbox(index);
-        };
-
+        img.onclick = function() { abrirLightbox(index); };
         contenedor.appendChild(img);
       });
-
       modal.style.display = 'flex';
-      document.body.style.overflow = 'hidden'; // Bloquea scroll del body principal
-      modal.scrollTop = 0; // Asegura que el modal se abra arriba del todo
+      document.body.style.overflow = 'hidden';
+      modal.scrollTop = 0;
     }
 
     function cerrarAlbum() {
       const contenedor = document.getElementById('contenedorFotosAlbum');
-  
       document.getElementById('modalAlbum').style.display = 'none';
       document.body.style.overflow = 'auto';
-
-      // Truco Instagram: Al cerrar, vaciamos el contenedor y 
-      // forzamos a que el navegador deje de procesar esas imágenes.
-      while (contenedor.firstChild) {
-      contenedor.removeChild(contenedor.firstChild);
-      }
+      while (contenedor.firstChild) { contenedor.removeChild(contenedor.firstChild); }
     }
 
-    // =========================================
-    // NUEVO: FUNCIONES DEL LIGHTBOX (Foto Grande)
-    // =========================================
     function abrirLightbox(index) {
       const modalLightbox = document.getElementById('lightboxModal');
       const imgLightbox = document.getElementById('lightboxImage');
-      
-      // Actualizamos el índice global
       indiceActual = index;
-      
-      // Cargamos la imagen grande basada en el índice
       imgLightbox.src = fotosActuales[indiceActual];
-      
       modalLightbox.style.display = 'flex';
-      // No necesitamos bloquear el body overflow de nuevo porque ya lo hizo abrirAlbum
     }
 
     function cerrarLightbox() {
         const modalLightbox = document.getElementById('lightboxModal');
         const imgLightbox = document.getElementById('lightboxImage');
         modalLightbox.style.display = 'none';
-        // Limpiamos el src para que no ocupe memoria y no se vea la foto anterior al volver a abrir
         setTimeout(() => { imgLightbox.src = ''; }, 200); 
     }
 
-    // Función para las flechas de siguiente/anterior
     function navegarLightbox(direccion) {
-      // direccion es -1 (atrás) o 1 (adelante)
-      indiceActual = indiceActual + direccion;
-
-      // Lógica de carrusel infinito
-      if (indiceActual < 0) {
-        // Si vamos atrás desde la primera, vamos a la última
-        indiceActual = fotosActuales.length - 1; 
-      } else if (indiceActual >= fotosActuales.length) {
-        // Si vamos adelante desde la última, volvemos a la primera
-        indiceActual = 0;
-      }
-
-      // Actualizamos la imagen
+      indiceActual = (indiceActual + direccion + fotosActuales.length) % fotosActuales.length;
       document.getElementById('lightboxImage').src = fotosActuales[indiceActual];
     }
 
-    // Cerrar lightbox con la tecla ESC y navegar con flechas del teclado
     document.addEventListener('keydown', function(e) {
         if(document.getElementById('lightboxModal').style.display === 'flex') {
             if(e.key === 'Escape') cerrarLightbox();
@@ -354,8 +308,6 @@
         }
     });
 
-
-    // (Tu animación de salida de los enlaces se mantiene igual)
     document.querySelectorAll('.navbar a').forEach(enlace => {
       enlace.addEventListener('click', function (e) {
         if(this.hostname === window.location.hostname && this.getAttribute('href') !== '#') {

@@ -29,7 +29,6 @@
       min-height: 100vh;
     }
 
-    /* FONDO DINÁMICO */
     .background {
       position: fixed;
       top: 0; left: 0;
@@ -53,7 +52,6 @@
       opacity: 0.35;
     }
 
-    /* HEADER TRANSPARENTE Y SIMÉTRICO */
     header {
       background: transparent;
       padding: 30px 0;
@@ -153,7 +151,7 @@
 
     .plan-card h3 {
       color: #fff;
-      font-size: 1.5rem;
+      font-size: 1.2rem;
       margin-bottom: 20px;
       min-height: 60px;
       display: flex;
@@ -190,16 +188,41 @@
       margin-top: auto;
     }
 
-    @media (max-width: 850px) {
-      .navbar { flex-direction: column; gap: 15px; }
-      .nav-links { justify-content: center; }
+    @media (max-width: 768px) {
+      header {
+        padding: 20px 0;
+      }
+      .navbar {
+        flex-direction: column;
+        gap: 15px;
+      }
+      .nav-links {
+        justify-content: center;
+        gap: 15px;
+        width: 100%;
+      }
+      .nav-links a {
+        font-size: 0.8rem;
+      }
+      .logo-container h1 {
+        font-size: 1.8rem;
+      }
+      section h2 {
+        font-size: 1.8rem;
+        margin-bottom: 30px;
+      }
+      .plan-card {
+        width: 100%; 
+        max-width: 320px; 
+        padding: 20px;
+      }
     }
   </style>
 </head>
 
 <body>
   <div class="background">
-    <img src="fondos/fondo5.png" alt="Fondo 1">
+    <img src="fondos/fondo5.png" alt="Fondo 1" class="active">
     <img src="imagenes/foto2.png" alt="Fondo 2">
     <img src="imagenes/foto3.jpg" alt="Fondo 3">
     <img src="imagenes/foto4.png" alt="Fondo 4">
@@ -262,7 +285,6 @@
   </footer>
 
   <script>
-    // Cambio de fondos
     const fondoImgs = document.querySelectorAll('.background img');
     let actual = 0;
 
@@ -272,8 +294,7 @@
       fondoImgs[actual].classList.add('active');
     }, 5000);
 
-    // Animación de navegación
-    document.querySelectorAll('nav a').forEach(enlace => {
+    document.querySelectorAll('.navbar a').forEach(enlace => {
       enlace.addEventListener('click', function (e) {
         if(this.hostname === window.location.hostname) {
           e.preventDefault();

@@ -29,7 +29,7 @@
       min-height: 100vh;
     }
 
-    /* HEADER TRANSPARENTE Y SIMÉTRICO */
+  
     header {
       background: transparent;
       padding: 30px 0;
@@ -72,8 +72,7 @@
     .nav-links a:hover, .nav-links .activo {
       color: #ff7f50;
     }
-
-    /* LOGO CENTRADO */
+    
     .logo-container {
       text-align: center;
       min-width: 220px;
@@ -90,7 +89,6 @@
       display: inline-block;
     }
 
-    /* SECCIÓN CONTACTO TRANSPARENTE */
     section {
       flex: 1;
       padding: 40px 20px;
@@ -112,8 +110,8 @@
       flex-direction: column;
       gap: 20px;
       font-size: 1.1rem;
-      background: rgba(255, 255, 255, 0.05); /* Fondo muy sutil */
-      backdrop-filter: blur(10px); /* Efecto cristalizado */
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
       padding: 40px;
       border-radius: 15px;
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -123,7 +121,6 @@
     .info-contacto p { margin: 0; }
     .info-contacto strong { color: #ff7f50; margin-right: 5px; }
 
-    /* FONGO FIJO */
     .background {
       position: fixed;
       top: 0; left: 0;
@@ -145,7 +142,39 @@
       color: #aaa;
       padding: 20px;
       text-align: center;
-      margin-top: auto; /* Empuja el footer al final */
+      margin-top: auto; 
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 20px 0;
+      }
+      .navbar {
+        flex-direction: column;
+        gap: 15px;
+      }
+      .nav-links {
+        justify-content: center;
+        gap: 15px;
+        width: 100%;
+      }
+      .logo-container {
+        min-width: unset;
+      }
+      .logo-container h1 {
+        font-size: 2rem;
+      }
+      section {
+        padding: 20px;
+      }
+      section h2 {
+        font-size: 2rem;
+      }
+      .info-contacto {
+        padding: 25px;
+        font-size: 1rem;
+        gap: 15px;
+      }
     }
   </style>
 </head>
@@ -190,10 +219,9 @@
   </footer>
 
   <script>
-    // Animación de salida al hacer clic en enlaces
     document.querySelectorAll('a').forEach(enlace => {
       enlace.addEventListener('click', function (e) {
-        if(this.hostname === window.location.hostname) {
+        if(this.hostname === window.location.hostname && this.getAttribute('href') && !this.getAttribute('href').startsWith('http')) {
           e.preventDefault();
           const destino = this.href;
           document.body.style.animation = 'fadeOut 0.5s ease-in-out';

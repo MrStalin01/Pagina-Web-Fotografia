@@ -1,0 +1,8 @@
+[
+  {
+    "AllowedOrigins": ["https://fotdrew.es", "https://www.fotdrew.es"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["content-type"],
+    "MaxAgeSeconds": 3600
+  }
+]

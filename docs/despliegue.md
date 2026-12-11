@@ -48,6 +48,16 @@ Tiempo estimado: 30–45 minutos. Necesitas cuentas de GitHub, Vercel, Neon (o c
 1. En Vercel → *Domains*, añade `fotdrew.es` y `www.fotdrew.es` (redirige www → raíz).
 2. Cambia los registros DNS donde indique Vercel. `img.fotdrew.es` ya apunta a R2 (paso 2).
 
+## Migración desde Netlify (web antigua)
+
+La web antigua se publica en Netlify desde `master`. Para que no se caiga en ningún momento:
+
+1. En Vercel → *Settings → Git*, pon **Production Branch** = `nueva-web` mientras pruebas.
+2. Prueba primero en la dirección `*.vercel.app`: usa esa URL en `NEXT_PUBLIC_SITE_URL` y `BETTER_AUTH_URL`, y añádela a `AllowedOrigins` en la política CORS de R2.
+3. Cuando todo funcione, cambia las dos variables a `https://fotdrew.es`, vuelve a desplegar y haz el paso 4 (dominio y DNS).
+4. Con el dominio ya en Vercel, en Netlify → *Site configuration → Build & deploy* desconecta el repositorio (o borra el sitio).
+5. Fusiona el pull request en `master` y vuelve a poner **Production Branch** = `master` en Vercel.
+
 ## 5. Comprobaciones tras el lanzamiento
 
 - [ ] `https://fotdrew.es/admin` pide login y entras con tu cuenta.

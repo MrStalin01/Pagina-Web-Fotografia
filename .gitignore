@@ -45,3 +45,6 @@ next-env.d.ts
 /.storage
 /playwright-report
 /test-results
+/.storage-test
+/.storage-e2e
+/.next-e2e

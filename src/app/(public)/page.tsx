@@ -1,8 +1,30 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { cacheLife, cacheTag } from "next/cache";
+import { JsonLd } from "@/components/public/json-ld";
+import { CONTENT_TAG } from "@/server/public/cache-tags";
+import { ogImageFor } from "@/server/public/og";
 import { CoverCard } from "@/components/public/category-card";
 import { Hero } from "@/components/public/hero";
 import { Photo } from "@/components/public/photo";
 import { getHomeData, getPublicCategories, getSettings } from "@/server/public/queries";
+
+export async function generateMetadata(): Promise<Metadata> {
+  "use cache";
+  cacheLife("days");
+  cacheTag(CONTENT_TAG);
+  const [s, home] = await Promise.all([getSettings(), getHomeData()]);
+  const title = s.seoTitle || `${s.siteName} — Fotografía`;
+  const description = s.seoDescription || s.tagline || undefined;
+  const cover = home.hero[0] ?? home.featured[0];
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: { title, description, type: "website", url: "/", siteName: s.siteName, locale: "es_ES", ...(cover ? { images: [ogImageFor(cover)] } : {}) },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 export default async function HomePage() {
   const [settings, home, categories] = await Promise.all([getSettings(), getHomeData(), getPublicCategories()]);
@@ -11,8 +33,25 @@ export default async function HomePage() {
   const heroSubtitle = settings.heroSubtitle || settings.tagline;
   const isEmpty = categories.length === 0;
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: settings.siteName,
+          url: siteUrl,
+          inLanguage: "es",
+          publisher: {
+            "@type": "Person",
+            name: settings.siteName,
+            jobTitle: "Fotógrafo",
+            ...(settings.socialLinks.length ? { sameAs: settings.socialLinks.map((l) => l.url) } : {}),
+          },
+        }}
+      />
       {heroImages.length > 0 ? (
         <Hero images={heroImages} title={heroTitle} subtitle={heroSubtitle} />
       ) : (

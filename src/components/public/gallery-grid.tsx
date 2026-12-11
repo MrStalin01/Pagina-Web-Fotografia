@@ -59,7 +59,9 @@ export function GalleryGrid({ galleryId, initialImages, initialCursor, total, lo
     const id = new URLSearchParams(window.location.search).get("foto");
     if (!id) return;
     const idx = images.findIndex((i) => i.id === id);
-    if (idx >= 0) setOpenIndex(idx);
+    if (idx < 0) return;
+    const raf = requestAnimationFrame(() => setOpenIndex(idx));
+    return () => cancelAnimationFrame(raf);
     // Solo al montar
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

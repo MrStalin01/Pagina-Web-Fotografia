@@ -1,10 +1,9 @@
 import { defineConfig } from "vitest/config";
-import tsconfigPaths from "vite-tsconfig-paths";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
-  plugins: [tsconfigPaths()],
   resolve: {
+    tsconfigPaths: true,
     alias: {
       // "server-only" lanza un error fuera de React Server Components; en pruebas lo neutralizamos.
       "server-only": fileURLToPath(new URL("./tests/support/empty.ts", import.meta.url)),

@@ -25,7 +25,6 @@ export function Photo({ image, sizes, className = "", priority = false, cover = 
     <picture className={pictureClass}>
       <source type="image/avif" srcSet={srcSet(image, "avif")} sizes={sizes} />
       <source type="image/webp" srcSet={srcSet(image, "webp")} sizes={sizes} />
-      {/* eslint-disable-next-line @next/next/no-img-element -- derivados ya optimizados en R2/CDN */}
       <img
         src={variantUrl(image.id, image.version, fallbackWidth, "webp")}
         width={image.width}

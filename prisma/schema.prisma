@@ -175,6 +175,12 @@ model Image {
   takenAt          DateTime?
   /// Motivo del fallo de procesado (solo visible en el panel)
   error            String?
+  /// Sustitución en curso: la versión nueva se sube y procesa mientras la actual sigue publicada.
+  pendingKey       String?
+  pendingMimeType  String?
+  pendingSizeBytes Int?
+  pendingFilename  String?
+  pendingAt        DateTime?
   heroSlides       HeroSlide[]
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @updatedAt

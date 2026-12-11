@@ -32,7 +32,11 @@ export function SiteHeader({ siteName, categories }: { siteName: string; categor
   }, []);
 
   // Cierra el menú móvil al cambiar de página y bloquea el scroll mientras está abierto.
-  useEffect(() => setOpen(false), [pathname]);
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
     return () => {

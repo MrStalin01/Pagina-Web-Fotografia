@@ -6,13 +6,20 @@
    ───────────────────────────────────────────────────────────── */
 
 @theme {
-  --color-paper: #f4f2ee;
-  --color-paper-deep: #ebe8e2;
-  --color-ink: #141414;
-  --color-ink-soft: #3a3936;
-  --color-muted: #6b6862;
-  --color-line: #d9d5cd;
-  --color-night: #0e0e0e;
+  /* Paleta: menta, lavanda y orquídea sobre una base clara; tinta verde azulada profunda. */
+  --color-paper: #effaf6;
+  --color-paper-soft: #f6fcfa;
+  --color-paper-deep: #dff5ec;
+  --color-lavender: #e9ddf8;
+  --color-ink: #13343b;
+  --color-ink-soft: #2b5c64;
+  --color-muted: #2f6873;
+  --color-line: #cdbdea;
+  --color-accent: #5b51c9;
+  --color-accent-soft: #8981ea;
+  --color-orchid: #d178db;
+  --color-teal: #3c808c;
+  --color-night: #0f2328;
   --color-danger: #9b2c2c;
   --color-ok: #2f6b3c;
 
@@ -34,14 +41,21 @@
     scroll-behavior: smooth;
   }
   body {
-    background: var(--color-paper);
+    /* Fondo con vida: menta arriba que se funde en lavanda, con un toque de orquídea */
+    background:
+      radial-gradient(55rem 38rem at 100% 0%, rgb(205 178 238 / 0.85), transparent 70%),
+      radial-gradient(45rem 32rem at 0% 100%, rgb(209 120 219 / 0.30), transparent 70%),
+      radial-gradient(40rem 30rem at 85% 95%, rgb(137 129 234 / 0.28), transparent 70%),
+      linear-gradient(180deg, #def7ee 0%, #ece6fb 100%);
+    background-attachment: fixed;
+    background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv11";
   }
   ::selection {
-    background: var(--color-ink);
-    color: var(--color-paper);
+    background: var(--color-accent-soft);
+    color: #fff;
   }
   :focus-visible {
     outline: 1.5px solid currentColor;
@@ -64,20 +78,20 @@
     font-size: 0.72rem;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--color-muted);
+    color: var(--color-accent);
   }
 
   /* Enlace con subrayado que crece */
   .link-underline {
-    background-image: linear-gradient(currentColor, currentColor);
-    background-size: 0% 1px;
+    background-image: linear-gradient(90deg, var(--color-accent-soft), var(--color-orchid));
+    background-size: 0% 2px;
     background-position: 0 100%;
     background-repeat: no-repeat;
     transition: background-size 400ms var(--ease-soft);
   }
   .link-underline:hover,
   .link-underline[aria-current="page"] {
-    background-size: 100% 1px;
+    background-size: 100% 2px;
   }
 
   /* Mosaico justificado por filas: cada foto ocupa un ancho proporcional a su formato.

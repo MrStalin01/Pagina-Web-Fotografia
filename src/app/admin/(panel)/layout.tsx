@@ -24,7 +24,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const session = await requireAdmin();
   const unread = await db.contactMessage.count({ where: { status: "NEW" } });
   return (
-    <div className="min-h-dvh bg-[#f8f7f4] md:grid md:grid-cols-[230px_1fr]">
+    <div className="min-h-dvh bg-paper-soft md:grid md:grid-cols-[230px_1fr]">
       <aside className="sticky top-0 z-20 border-b border-line bg-paper md:h-dvh md:border-b-0 md:border-r">
         <div className="flex items-center justify-between px-6 py-4 md:block md:py-8">
           <Link href="/admin" className="font-serif text-2xl">Fot.drew</Link>

@@ -2,7 +2,11 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
 const imagesOrigin = safeOrigin(process.env.NEXT_PUBLIC_IMAGES_URL);
-const r2Account = process.env.R2_ACCOUNT_ID;
+// Las URLs firmadas usan el estilo "virtual host": https://{bucket}.{cuenta}.r2.cloudflarestorage.com
+const r2UploadOrigin =
+  process.env.R2_ACCOUNT_ID && process.env.R2_ORIGINALS_BUCKET
+    ? `https://${process.env.R2_ORIGINALS_BUCKET}.${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`
+    : null;
 
 /**
  * Política de seguridad de contenidos. Sin nonces para que las páginas públicas
@@ -15,7 +19,7 @@ const csp = [
   `img-src 'self' data: blob:${imagesOrigin ? ` ${imagesOrigin}` : ""}`,
   "font-src 'self'",
   // Subidas directas del navegador a R2 (URLs firmadas)
-  `connect-src 'self'${r2Account ? ` https://${r2Account}.r2.cloudflarestorage.com` : ""}`,
+  `connect-src 'self'${r2UploadOrigin ? ` ${r2UploadOrigin}` : ""}`,
   "media-src 'none'",
   "object-src 'none'",
   "base-uri 'self'",

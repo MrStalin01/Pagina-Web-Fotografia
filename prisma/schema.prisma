@@ -1,0 +1,248 @@
+// Fot.drew — modelo de datos
+// La base de datos guarda solo metadatos. Los archivos viven en Cloudflare R2.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────────
+// Autenticación (tablas que gestiona Better Auth)
+// "Admin" es el modelo de usuario de Better Auth (user.modelName = "admin").
+// No existe registro público: el único admin se crea con `npm run admin:create`.
+// ─────────────────────────────────────────────────────────────
+
+model Admin {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+
+  @@map("admin")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      Admin    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  Admin     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  /// Hash scrypt de la contraseña (nunca en claro)
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+/// Almacén del rate limiting de Better Auth (login, etc.)
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limit")
+}
+
+/// Rate limiting propio (formulario de contacto, firmas de subida)
+model AppRateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime
+
+  @@map("app_rate_limit")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Contenido
+// ─────────────────────────────────────────────────────────────
+
+model Category {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  name           String
+  description    String?
+  /// Foto de portada (id de Image). Sin relación estricta para poder borrar la foto sin bloquear.
+  coverImageId   String?
+  position       Int       @default(0)
+  published      Boolean   @default(true)
+  seoTitle       String?
+  seoDescription String?
+  galleries      Gallery[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([published, position])
+  @@map("category")
+}
+
+model Gallery {
+  id             String   @id @default(cuid())
+  categoryId     String
+  category       Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  slug           String
+  title          String
+  description    String?
+  coverImageId   String?
+  position       Int      @default(0)
+  published      Boolean  @default(true)
+  seoTitle       String?
+  seoDescription String?
+  images         Image[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([categoryId, slug])
+  @@index([categoryId, published, position])
+  @@map("gallery")
+}
+
+enum ImageStatus {
+  UPLOADING
+  PROCESSING
+  READY
+  FAILED
+}
+
+model Image {
+  id               String      @id @default(cuid())
+  galleryId        String
+  gallery          Gallery     @relation(fields: [galleryId], references: [id], onDelete: Restrict)
+  status           ImageStatus @default(UPLOADING)
+  /// Se incrementa al sustituir la foto: cambia las URLs y evita servir la versión antigua desde la caché.
+  version          Int         @default(1)
+  /// Clave del original en el bucket privado
+  originalKey      String      @unique
+  originalFilename String
+  mimeType         String
+  sizeBytes        Int
+  width            Int?
+  height           Int?
+  /// Anchos generados (px). Las claves de los derivados se calculan: derived/{id}/v{version}/{ancho}.{avif|webp}
+  widths           Int[]
+  /// Placeholder borroso (data URL WebP de ~30 px)
+  blurDataUrl      String?
+  title            String?
+  alt              String      @default("")
+  description      String?
+  position         Int         @default(0)
+  featured         Boolean     @default(false)
+  featuredPosition Int?
+  takenAt          DateTime?
+  /// Motivo del fallo de procesado (solo visible en el panel)
+  error            String?
+  heroSlides       HeroSlide[]
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([galleryId, status, position])
+  @@index([featured, featuredPosition])
+  @@index([status, createdAt])
+  @@map("image")
+}
+
+/// Fotos de la portada, en orden
+model HeroSlide {
+  id        String   @id @default(cuid())
+  imageId   String
+  image     Image    @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([imageId])
+  @@index([position])
+  @@map("hero_slide")
+}
+
+/// Textos y datos de la web. Fila única (id = 1).
+model SiteSettings {
+  id              Int      @id @default(1)
+  siteName        String   @default("Fot.drew")
+  tagline         String   @default("")
+  heroTitle       String   @default("")
+  heroSubtitle    String   @default("")
+  introTitle      String   @default("")
+  introText       String   @default("")
+  aboutTitle      String   @default("Sobre mí")
+  aboutText       String   @default("")
+  aboutImageId    String?
+  /// Datos profesionales (lista de { label, value }), p. ej. "Equipo", "Ubicación"
+  aboutFacts      Json     @default("[]")
+  contactIntro    String   @default("")
+  contactEmail    String   @default("")
+  contactPhone    String   @default("")
+  location        String   @default("")
+  /// Redes sociales (lista de { label, url })
+  socialLinks     Json     @default("[]")
+  seoTitle        String   @default("")
+  seoDescription  String   @default("")
+  updatedAt       DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
+enum ContactStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+model ContactMessage {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  subject   String?
+  message   String
+  status    ContactStatus @default(NEW)
+  /// Hash SHA-256 de la IP con sal: permite detectar abusos sin guardar la IP
+  ipHash    String?
+  userAgent String?
+  createdAt DateTime      @default(now())
+
+  @@index([status, createdAt])
+  @@map("contact_message")
+}

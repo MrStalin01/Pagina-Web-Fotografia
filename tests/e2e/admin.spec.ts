@@ -46,7 +46,7 @@ test("flujo completo: crear galería, subir fotos, publicarlas y verlas en la we
 
   // Crear galería
   await page.goto("/admin/galerias/nueva");
-  await page.getByLabel("Categoría").selectOption({ label: "Estudio" });
+  await page.getByLabel("Categoría").selectOption({ label: "Eventos" });
   await page.getByLabel("Título", { exact: true }).fill("Sesión de prueba E2E");
   await expect(page.getByRole("textbox", { name: "Dirección (URL)" })).toHaveValue("sesion-de-prueba-e2e");
   await page.getByRole("button", { name: "Crear galería" }).click();
@@ -91,7 +91,7 @@ test("flujo completo: crear galería, subir fotos, publicarlas y verlas en la we
   await expect(page.getByText("Portada guardada.")).toBeVisible();
 
   // Web pública: galería con sus 3 fotos en AVIF/WebP
-  await page.goto("/portafolio/estudio/sesion-de-prueba-e2e");
+  await page.goto("/portafolio/eventos/sesion-de-prueba-e2e");
   await expect(page.getByRole("heading", { level: 1, name: "Sesión de prueba E2E" })).toBeVisible();
   const publicTiles = page.locator(".justified .tile");
   await expect(publicTiles).toHaveCount(3);
@@ -119,7 +119,7 @@ test("flujo completo: crear galería, subir fotos, publicarlas y verlas en la we
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Portada" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Trabajos seleccionados" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Estudio" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Eventos" }).first()).toBeVisible();
 });
 
 test("el formulario de contacto guarda el mensaje y aparece en el panel", async ({ page }) => {

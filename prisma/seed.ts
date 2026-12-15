@@ -10,10 +10,10 @@ import { PrismaClient } from "../src/generated/prisma/client";
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
 const CATEGORIES = [
-  { slug: "estudio", name: "Estudio" },
+  { slug: "eventos", name: "Eventos" },
   { slug: "paisajes", name: "Paisajes" },
   { slug: "retratos", name: "Retratos" },
-  { slug: "productos", name: "Productos" },
+  { slug: "deportivas", name: "Deportivas" },
 ];
 
 async function main() {

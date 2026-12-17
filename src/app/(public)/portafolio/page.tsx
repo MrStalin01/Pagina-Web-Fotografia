@@ -4,7 +4,7 @@ import { getPublicCategories } from "@/server/public/queries";
 
 export const metadata: Metadata = {
   title: "Portafolio",
-  description: "Fotografía de estudio, paisajes, retratos y productos.",
+  description: "Fotografía de eventos, paisajes, retratos y deportiva.",
   alternates: { canonical: "/portafolio" },
 };
 

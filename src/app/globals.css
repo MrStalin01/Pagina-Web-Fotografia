@@ -140,3 +140,9 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* Cabecera en claro mientras está sobre la foto de portada (antes de hacer scroll) */
+html:has([data-hero-photo]) .site-header[data-top="true"] {
+  color: var(--color-paper);
+  text-shadow: 0 1px 12px rgb(15 35 40 / 0.45);
+}

@@ -1,3 +1,6 @@
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { E2E_ADMIN } from "./global-setup";
 import { testJpeg } from "./fixtures";
@@ -120,6 +123,41 @@ test("flujo completo: crear galería, subir fotos, publicarlas y verlas en la we
   await expect(page.getByRole("region", { name: "Portada" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Trabajos seleccionados" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Estudio" }).first()).toBeVisible();
+});
+
+test("subida múltiple: 12 fotos grandes a la vez quedan todas listas", async ({ page }) => {
+  test.setTimeout(300_000);
+  await login(page);
+
+  await page.goto("/admin/galerias/nueva");
+  await page.getByLabel("Categoría").selectOption({ index: 1 });
+  await page.getByLabel("Título", { exact: true }).fill("Tanda grande E2E");
+  await page.getByRole("button", { name: "Crear galería" }).click();
+  await expect(page.getByRole("heading", { name: "Tanda grande E2E" })).toBeVisible();
+
+  // 12 imágenes de ~24 MP (varios MB cada una), como las de una cámara
+  // (se escriben en una carpeta temporal: Playwright no admite más de 50 MB en memoria)
+  const dir = await mkdtemp(path.join(tmpdir(), "fotdrew-tanda-"));
+  const TANDA = 12;
+  const files = await Promise.all(
+    Array.from({ length: TANDA }, async (_, i) => {
+      const file = path.join(dir, `tanda-${String(i + 1).padStart(2, "0")}.jpg`);
+      const portrait = i % 3 === 0;
+      await writeFile(file, await testJpeg(portrait ? 4000 : 6000, portrait ? 6000 : 4000, { r: 60 + i * 10, g: 120, b: 160 - i * 5 }));
+      return file;
+    }),
+  );
+  // Espera a que la página esté hidratada (en desarrollo se compila al vuelo)
+  await page.waitForLoadState("networkidle");
+  await page.locator('input[type="file"][multiple]').setInputFiles(files);
+  await expect(page.getByText("tanda-01.jpg")).toBeVisible();
+
+  const queue = page.locator("ul").filter({ hasText: "tanda-01.jpg" });
+  await expect(queue.getByText("Lista", { exact: true })).toHaveCount(TANDA, { timeout: 280_000 });
+  await expect(page.getByText(`${TANDA} de ${TANDA} listas`)).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("button", { name: /^Editar tanda / })).toHaveCount(TANDA);
 });
 
 test("el formulario de contacto guarda el mensaje y aparece en el panel", async ({ page }) => {

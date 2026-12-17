@@ -13,7 +13,48 @@ sharp.concurrency(1);
 const ACCEPTED_FORMATS = new Set(["jpeg", "png", "webp", "heif", "tiff"]);
 /** Límite de píxeles: protege frente a "bombas de descompresión". 200 MP sobra para cualquier cámara actual. */
 const MAX_INPUT_PIXELS = 200_000_000;
-const STALE_PROCESSING_MS = 10 * 60 * 1000;
+/**
+ * Una foto en PROCESSING sin "latido" durante este tiempo se da por abandonada (p. ej. la
+ * función se quedó sin memoria) y se puede volver a reclamar. Mientras se procesa, cada
+ * tamaño terminado renueva el latido, así que una foto viva nunca llega a este límite.
+ */
+export const STALE_PROCESSING_MS = 2 * 60 * 1000;
+
+/**
+ * Procesar una foto grande ocupa cientos de MB. Vercel puede enviar varias peticiones a la
+ * misma instancia, así que cada instancia procesa como máximo una foto a la vez: el resto
+ * espera turno y, si la espera es larga, se responde "ocupado" para que el panel reintente.
+ */
+const MAX_PARALLEL = 1;
+const MAX_QUEUE_WAIT_MS = 60_000;
+let active = 0;
+const waiting: (() => void)[] = [];
+
+export class BusyError extends Error {}
+
+export async function withProcessingSlot<T>(fn: () => Promise<T>): Promise<T> {
+  if (active >= MAX_PARALLEL) {
+    await new Promise<void>((resolve, reject) => {
+      const wake = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(() => {
+        const i = waiting.indexOf(wake);
+        if (i >= 0) waiting.splice(i, 1);
+        reject(new BusyError("Procesando otras fotos; se reintentará."));
+      }, MAX_QUEUE_WAIT_MS);
+      waiting.push(wake);
+    });
+  }
+  active++;
+  try {
+    return await fn();
+  } finally {
+    active--;
+    waiting.shift()?.();
+  }
+}
 
 export class ProcessingError extends Error {}
 
@@ -23,7 +64,12 @@ type Derived = { width: number; height: number; widths: number[]; blurDataUrl: s
  * Genera los derivados (AVIF + WebP en varios anchos y un placeholder) a partir de un original.
  * Se eliminan los metadatos (EXIF con GPS incluido) y se corrige la orientación.
  */
-export async function generateDerivatives(imageId: string, version: number, original: Buffer): Promise<Derived> {
+export async function generateDerivatives(
+  imageId: string,
+  version: number,
+  original: Buffer,
+  onProgress?: () => Promise<unknown>,
+): Promise<Derived> {
   const input = sharp(original, { limitInputPixels: MAX_INPUT_PIXELS, failOn: "error" });
   let meta: Metadata;
   try {
@@ -43,7 +89,7 @@ export async function generateDerivatives(imageId: string, version: number, orig
 
   // Se decodifica el original UNA vez: versión maestra orientada y limitada al mayor ancho.
   // El resto de tamaños salen de ella (mucho más rápido que decodificar el JPEG cada vez).
-  const master = await sharp(original, { limitInputPixels: MAX_INPUT_PIXELS })
+  const master = await sharp(original, { limitInputPixels: MAX_INPUT_PIXELS, failOn: "error" })
     .rotate()
     .resize({ width: Math.max(...widths), withoutEnlargement: true })
     .toColourspace("srgb")
@@ -52,16 +98,13 @@ export async function generateDerivatives(imageId: string, version: number, orig
   const fromMaster = () => sharp(master.data, { raw: master.info });
 
   for (const w of widths) {
-    const base = fromMaster().resize({ width: w, withoutEnlargement: true });
-    const [avif, webp] = await Promise.all([
-      // effort 2: mismo tamaño de archivo que effort 4 en nuestras pruebas y ~15 veces más rápido
-      base.clone().avif({ quality: w >= 2400 ? 50 : 55, effort: 2 }).toBuffer(),
-      base.clone().webp({ quality: 80, effort: 4 }).toBuffer(),
-    ]);
-    await Promise.all([
-      store.putObject("public", derivedKey(imageId, version, w, "avif"), avif, "image/avif", IMMUTABLE_CACHE),
-      store.putObject("public", derivedKey(imageId, version, w, "webp"), webp, "image/webp", IMMUTABLE_CACHE),
-    ]);
+    // Un formato cada vez (no en paralelo): menos memoria en pico con fotos grandes.
+    // effort 2: mismo tamaño de archivo que effort 4 en nuestras pruebas y ~15 veces más rápido
+    const avif = await fromMaster().resize({ width: w, withoutEnlargement: true }).avif({ quality: w >= 2400 ? 50 : 55, effort: 2 }).toBuffer();
+    await store.putObject("public", derivedKey(imageId, version, w, "avif"), avif, "image/avif", IMMUTABLE_CACHE);
+    const webp = await fromMaster().resize({ width: w, withoutEnlargement: true }).webp({ quality: 80, effort: 4 }).toBuffer();
+    await store.putObject("public", derivedKey(imageId, version, w, "webp"), webp, "image/webp", IMMUTABLE_CACHE);
+    await onProgress?.();
   }
 
   const blur = await fromMaster().resize({ width: 24 }).webp({ quality: 40 }).toBuffer();
@@ -99,7 +142,9 @@ export async function processUploadedImage(imageId: string): Promise<ProcessOutc
     if (head.size !== image.sizeBytes) throw new ProcessingError("El tamaño del archivo subido no coincide con el declarado.");
 
     const original = await store.getObject("originals", image.originalKey);
-    const d = await generateDerivatives(image.id, image.version, original);
+    // Latido: renueva updatedAt tras cada tamaño para que la foto no parezca abandonada
+    const heartbeat = () => db.image.update({ where: { id: image.id }, data: { status: "PROCESSING" } });
+    const d = await generateDerivatives(image.id, image.version, original, heartbeat);
     await db.image.update({
       where: { id: image.id },
       data: { status: "READY", width: d.width, height: d.height, widths: d.widths, blurDataUrl: d.blurDataUrl, error: null },

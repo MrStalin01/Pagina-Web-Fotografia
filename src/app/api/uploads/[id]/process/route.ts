@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { processReplacement, processUploadedImage, ProcessingError } from "@/server/images/processing";
+import { BusyError, processReplacement, processUploadedImage, ProcessingError, withProcessingSlot } from "@/server/images/processing";
 import { refreshPublicSiteFromRoute } from "@/server/revalidate-route";
 import { adminApi, ApiError, readJson } from "@/server/security/api";
 
@@ -17,11 +17,13 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/uploads/[id
     if (!idSchema.safeParse(id).success) throw new ApiError(400, "Identificador inválido");
     const body = bodySchema.parse(await readJson(req).catch(() => ({})));
     try {
-      const outcome = body.replace ? await processReplacement(id) : await processUploadedImage(id);
+      // Una foto a la vez por instancia (evita quedarse sin memoria con subidas múltiples)
+      const outcome = await withProcessingSlot(() => (body.replace ? processReplacement(id) : processUploadedImage(id)));
       if (outcome.status === "READY") refreshPublicSiteFromRoute();
       return outcome;
     } catch (err) {
       if (err instanceof ProcessingError) throw new ApiError(400, err.message);
+      if (err instanceof BusyError) throw new ApiError(503, err.message);
       throw err;
     }
   });

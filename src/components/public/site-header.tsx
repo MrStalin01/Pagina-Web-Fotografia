@@ -54,9 +54,11 @@ export function SiteHeader({ siteName, categories }: { siteName: string; categor
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-40 transition-[transform,background-color,border-color] duration-500 ease-[var(--ease-soft)] ${
+        className={`site-header fixed text-ink inset-x-0 top-0 z-40 transition-[transform,background-color,border-color,color] duration-500 ease-[var(--ease-soft)] ${
           hidden && !open ? "-translate-y-full" : "translate-y-0"
         } ${scrolled || open ? "border-b border-line/70 bg-paper/90 backdrop-blur-md" : "border-b border-transparent"}`}
+        // Arriba del todo y sobre una foto de portada, la cabecera va en claro (ver globals.css)
+        data-top={!scrolled && !open ? "true" : undefined}
       >
         <div className="mx-auto flex h-16 max-w-[1800px] items-center justify-between px-5 md:h-20 md:px-10">
           <Link href="/" className="font-serif text-2xl tracking-tight md:text-[1.7rem]" aria-label={`${siteName}, inicio`}>
@@ -84,8 +86,8 @@ export function SiteHeader({ siteName, categories }: { siteName: string; categor
             onClick={() => setOpen((o) => !o)}
           >
             <span className="sr-only">{open ? "Cerrar menú" : "Abrir menú"}</span>
-            <span aria-hidden className={`absolute h-px w-6 bg-ink transition-transform duration-300 ${open ? "rotate-45" : "-translate-y-[4px]"}`} />
-            <span aria-hidden className={`absolute h-px w-6 bg-ink transition-transform duration-300 ${open ? "-rotate-45" : "translate-y-[4px]"}`} />
+            <span aria-hidden className={`absolute h-px w-6 transition-transform duration-300 bg-current ${open ? "rotate-45" : "-translate-y-[4px]"}`} />
+            <span aria-hidden className={`absolute h-px w-6 transition-transform duration-300 bg-current ${open ? "-rotate-45" : "translate-y-[4px]"}`} />
           </button>
         </div>
       </header>

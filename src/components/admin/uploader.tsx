@@ -7,6 +7,7 @@ import {
   formatBytes,
   putWithProgress,
   runWithConcurrency,
+  sleep,
   UploadHttpError,
   withRetry,
   type PresignedUpload,
@@ -41,17 +42,36 @@ const STATUS_LABEL: Record<Status, string> = {
   cancelled: "Cancelada",
 };
 
+class ApiHttpError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
 async function postJson<T>(url: string, body: unknown): Promise<T> {
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let res: Response;
+  try {
+    res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  } catch {
+    throw new ApiHttpError(0, "Sin conexión con el servidor");
+  }
   const data = (await res.json().catch(() => ({}))) as T & { error?: string };
-  if (!res.ok) throw new Error(data.error ?? `Error ${res.status}`);
+  if (!res.ok) throw new ApiHttpError(res.status, data.error ?? `Error ${res.status}`);
   return data;
 }
+
+/** Cortes de red, servidor ocupado o reiniciado: merece la pena reintentar. */
+const isTransient = (e: unknown) => e instanceof ApiHttpError && (e.status === 0 || e.status === 429 || e.status >= 500);
+
+/** Tiempo máximo que el panel espera a que una foto termine de optimizarse. */
+const PROCESS_DEADLINE_MS = 9 * 60 * 1000;
+const INTERNAL_ERROR = "Error interno al procesar la foto.";
 
 /**
  * Subida múltiple directa al almacenamiento:
  * 1) el servidor firma URLs en lotes de 10, 2) el navegador sube 3 a la vez con progreso
- * y reintentos, 3) cada foto subida se procesa (2 a la vez) para generar sus versiones.
+ * y reintentos, 3) cada foto subida se procesa (2 a la vez) para generar sus versiones,
+ * reintentando automáticamente si el servidor está ocupado o falla de forma pasajera.
  */
 export function Uploader({ galleryId, maxBytes, maxFiles }: { galleryId: string; maxBytes: number; maxFiles: number }) {
   const router = useRouter();
@@ -75,20 +95,55 @@ export function Uploader({ galleryId, maxBytes, maxFiles }: { galleryId: string;
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [running]);
 
+  /**
+   * Pide al servidor que optimice la foto y no se da por vencido ante fallos pasajeros:
+   * si el servidor está ocupado, se reinicia o la foto sigue procesándose en otra petición,
+   * espera y vuelve a preguntar hasta que la foto quede lista (o falle de verdad).
+   */
   const processOne = useCallback(
     async (item: Item) => {
       patch(item.key, { status: "processing", error: undefined, processFailed: false });
-      try {
-        const r = await withRetry(
-          () => postJson<{ status: string; error?: string }>(`/api/uploads/${item.imageId}/process`, {}),
-          { attempts: 2, baseMs: 2000 },
-        );
-        if (r.status === "READY") patch(item.key, { status: "done", progress: 1 });
-        else if (r.status === "PROCESSING") patch(item.key, { status: "done", progress: 1 });
-        else patch(item.key, { status: "error", error: r.error ?? "No se pudo procesar", processFailed: true });
-      } catch (err) {
-        patch(item.key, { status: "error", error: (err as Error).message, processFailed: true });
+      const deadline = Date.now() + PROCESS_DEADLINE_MS;
+      let transientFailures = 0;
+      let internalRetries = 0;
+      let lastError = "No se pudo procesar";
+      while (Date.now() < deadline) {
+        let waitMs: number;
+        try {
+          const r = await postJson<{ status: string; error?: string }>(`/api/uploads/${item.imageId}/process`, {});
+          if (r.status === "READY") {
+            patch(item.key, { status: "done", progress: 1 });
+            return;
+          }
+          if (r.status === "FAILED") {
+            // Un error interno puntual (no un archivo dañado) se reintenta una vez
+            if (r.error === INTERNAL_ERROR && internalRetries < 1) {
+              internalRetries++;
+              lastError = r.error;
+              await sleep(3000);
+              continue;
+            }
+            patch(item.key, { status: "error", error: r.error ?? "No se pudo procesar", processFailed: true });
+            return;
+          }
+          // PROCESSING: otra petición la está optimizando (o quedó colgada y se recuperará sola)
+          waitMs = 5000;
+        } catch (err) {
+          if (!isTransient(err)) {
+            patch(item.key, { status: "error", error: (err as Error).message, processFailed: true });
+            return;
+          }
+          lastError = (err as Error).message;
+          transientFailures++;
+          waitMs = Math.min(2000 * 2 ** (transientFailures - 1), 15_000);
+        }
+        await sleep(waitMs);
       }
+      patch(item.key, {
+        status: "error",
+        error: `${lastError}. La foto puede seguir optimizándose: recarga en unos minutos o pulsa Reprocesar.`,
+        processFailed: true,
+      });
     },
     [patch],
   );
@@ -140,10 +195,14 @@ export function Uploader({ galleryId, maxBytes, maxFiles }: { galleryId: string;
           const chunk = batch.slice(i, i + SIGN_CHUNK_SIZE);
           chunk.forEach((c) => patch(c.key, { status: "signing" }));
           try {
-            const { uploads } = await postJson<{ uploads: { id: string; upload: PresignedUpload }[] }>("/api/uploads/sign", {
-              galleryId,
-              files: chunk.map((c) => ({ name: c.file.name, type: c.file.type, size: c.file.size })),
-            });
+            const { uploads } = await withRetry(
+              () =>
+                postJson<{ uploads: { id: string; upload: PresignedUpload }[] }>("/api/uploads/sign", {
+                  galleryId,
+                  files: chunk.map((c) => ({ name: c.file.name, type: c.file.type, size: c.file.size })),
+                }),
+              { attempts: 3, baseMs: 1500, isRetryable: isTransient },
+            );
             chunk.forEach((c, idx) => {
               c.imageId = uploads[idx].id;
               c.upload = uploads[idx].upload;
